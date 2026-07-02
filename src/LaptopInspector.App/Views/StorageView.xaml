@@ -1,0 +1,79 @@
+<UserControl x:Class="LaptopInspector.App.Views.StorageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:LaptopInspector.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:StorageViewModel}">
+
+    <DockPanel>
+        <Button DockPanel.Dock="Top" Content="Rescan drives" Command="{Binding ReloadCommand}"
+                Style="{StaticResource SubtleButton}" HorizontalAlignment="Left" Margin="12,0,0,10" />
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,0,12,12">
+            <ItemsControl ItemsSource="{Binding Drives}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Model}" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Style="{StaticResource CaptionText}">
+                                            <Run Text="{Binding Manufacturer, Mode=OneWay}" />
+                                            <Run Text=" • Firmware " />
+                                            <Run Text="{Binding Firmware, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Border Style="{StaticResource Chip}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Background="{Binding SmartStatus, Converter={StaticResource SmartToBrush}}">
+                                        <TextBlock Foreground="White" FontWeight="SemiBold">
+                                            <Run Text="SMART: " />
+                                            <Run Text="{Binding SmartStatus, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Border>
+                                </Grid>
+
+                                <UniformGrid Columns="4" Margin="0,14,0,0">
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Capacity" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding CapacityBytes, Converter={StaticResource Bytes}}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Interface" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding Interface}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Media" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding MediaType}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Health" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding HealthPercent, StringFormat={}{0}%, TargetNullValue=—}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Temperature" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding TemperatureCelsius, StringFormat={}{0} °C, TargetNullValue=—}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Power-On Hours" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding PowerOnHours, TargetNullValue=—}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Bytes Written" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding TotalBytesWritten, Converter={StaticResource Bytes}, TargetNullValue=—}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Serial" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding SerialNumber}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,120 @@
+<UserControl x:Class="LaptopInspector.App.Views.CpuView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:LaptopInspector.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:CpuViewModel}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,4,12,12">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Static CPU info -->
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,12">
+                    <StackPanel>
+                        <TextBlock Text="Processor" Style="{StaticResource SectionHeaderText}" />
+                        <TextBlock Text="{Binding Cpu.Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <UniformGrid Columns="2" Margin="0,12,0,0">
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Generation" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Cpu.Generation}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Socket" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Cpu.Socket}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Cores / Threads" Style="{StaticResource CaptionText}" />
+                                <TextBlock>
+                                    <Run Text="{Binding Cpu.CoreCount, Mode=OneWay}" />
+                                    <Run Text="/" />
+                                    <Run Text="{Binding Cpu.ThreadCount, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Max Clock" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Cpu.MaxClockMhz, StringFormat={}{0} MHz}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="L2 Cache" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Cpu.L2CacheKb, StringFormat={}{0} KB}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="L3 Cache" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Cpu.L3CacheKb, StringFormat={}{0} KB}" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Live metrics -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Live Activity" Style="{StaticResource SectionHeaderText}" />
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,28,0">
+                                <TextBlock Text="Load" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding CurrentLoad, StringFormat={}{0:0}%}"
+                                           FontSize="30" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,28,0">
+                                <TextBlock Text="Clock" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding CurrentClockMhz, StringFormat={}{0:0} MHz}"
+                                           FontSize="30" FontWeight="Bold" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Temp" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding PackageTemperature, StringFormat={}{0:0} °C}"
+                                           FontSize="30" FontWeight="Bold" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Live load sparkline -->
+                        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="6"
+                                Height="110" Margin="0,14,0,0" ClipToBounds="True">
+                            <ItemsControl ItemsSource="{Binding LoadHistory}" VerticalAlignment="Bottom">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Rectangle Width="5" Margin="1,0" VerticalAlignment="Bottom"
+                                                   Height="{Binding}" Fill="{DynamicResource AccentBrush}"
+                                                   RadiusX="1" RadiusY="1" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <TextBlock Text="CPU utilisation (last 60 s)" Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Stress test -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Stress Test &amp; Benchmark" Style="{StaticResource SectionHeaderText}" />
+                    <TextBlock Text="Runs an 8-second all-core floating-point load and checks for thermal throttling."
+                               Style="{StaticResource CaptionText}" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Run stress test" Command="{Binding RunStressCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                IsEnabled="{Binding IsStressRunning, Converter={StaticResource InverseBool}}" />
+                        <ProgressBar Width="240" VerticalAlignment="Center" Margin="16,0,0,0"
+                                     Minimum="0" Maximum="100" Value="{Binding StressProgress}"
+                                     Visibility="{Binding IsStressRunning, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding StressSummary}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

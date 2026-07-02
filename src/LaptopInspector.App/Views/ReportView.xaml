@@ -1,0 +1,86 @@
+<UserControl x:Class="LaptopInspector.App.Views.ReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:LaptopInspector.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:ReportViewModel}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,4,12,12">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Metadata + export -->
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,12">
+                    <StackPanel>
+                        <TextBlock Text="Report" Style="{StaticResource SectionHeaderText}" />
+
+                        <TextBlock Text="Inspector name" Style="{StaticResource CaptionText}" Margin="0,4,0,2" />
+                        <TextBox Text="{Binding InspectorName, UpdateSourceTrigger=PropertyChanged}" Width="280"
+                                 HorizontalAlignment="Left" />
+
+                        <TextBlock Text="Laptop photo (optional)" Style="{StaticResource CaptionText}" Margin="0,12,0,2" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Choose photo…" Command="{Binding PickPhotoCommand}" Style="{StaticResource SubtleButton}" />
+                            <TextBlock Text="{Binding PhotoPath}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                       Style="{StaticResource CaptionText}" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                        </StackPanel>
+
+                        <Separator Margin="0,16" />
+
+                        <TextBlock Text="Export" Style="{StaticResource CaptionText}" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Export PDF" Command="{Binding ExportPdfCommand}" Style="{StaticResource PrimaryButton}" />
+                            <Button Content="Export JSON" Command="{Binding ExportJsonCommand}" Style="{StaticResource SubtleButton}" Margin="10,0,0,0" />
+                            <Button Content="Export CSV" Command="{Binding ExportCsvCommand}" Style="{StaticResource SubtleButton}" Margin="10,0,0,0" />
+                            <Button Content="Rebuild" Command="{Binding BuildCommand}" Style="{StaticResource SubtleButton}" Margin="10,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Score summary -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,12">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Overall Score" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding Report.Health.Overall, StringFormat={}{0:0}, FallbackValue=—}"
+                                   FontSize="64" FontWeight="Bold" HorizontalAlignment="Center"
+                                   Foreground="{Binding Report.Health.Overall, Converter={StaticResource ScoreToBrush}, FallbackValue={x:Null}}" />
+                        <Border Style="{StaticResource Chip}" HorizontalAlignment="Center"
+                                Background="{Binding Report.Health.Overall, Converter={StaticResource ScoreToBrush}}">
+                            <TextBlock Text="{Binding Report.Health.Rating}" Foreground="White" FontWeight="SemiBold" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Failed tests -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Failed &amp; warning tests" Style="{StaticResource SectionHeaderText}" />
+                    <ItemsControl ItemsSource="{Binding Report.FailedDiagnostics}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding ModuleTitle}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Summary}" TextWrapping="Wrap"
+                                               Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Build the report, then export to PDF, JSON or CSV. The PDF includes full specs, test results, the health-score breakdown and recommendations."
+                               Style="{StaticResource CaptionText}" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,52 @@
+<UserControl x:Class="LaptopInspector.App.Views.ChecklistView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:LaptopInspector.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:ChecklistViewModel}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,4,12,12">
+        <ItemsControl ItemsSource="{Binding GroupedView}">
+            <ItemsControl.GroupStyle>
+                <GroupStyle>
+                    <GroupStyle.ContainerStyle>
+                        <Style TargetType="GroupItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="GroupItem">
+                                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource SectionHeaderText}" />
+                                                <ItemsPresenter />
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </GroupStyle.ContainerStyle>
+                </GroupStyle>
+            </ItemsControl.GroupStyle>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:ChecklistItemViewModel}">
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Title}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center"
+                                  ItemsSource="{Binding DataContext.Ratings, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  SelectedItem="{Binding Rating, Mode=TwoWay}" />
+                        <TextBox Grid.Column="2" VerticalAlignment="Center"
+                                 Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="Notes (optional)" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+</UserControl>

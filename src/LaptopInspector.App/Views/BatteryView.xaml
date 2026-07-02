@@ -1,0 +1,73 @@
+<UserControl x:Class="LaptopInspector.App.Views.BatteryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:LaptopInspector.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:BatteryViewModel}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,4,12,12">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Health hero -->
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,12">
+                    <StackPanel>
+                        <TextBlock Text="Battery Health" Style="{StaticResource SectionHeaderText}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Info.HealthPercent, StringFormat={}{0:0.#}%}"
+                                       FontSize="52" FontWeight="Bold"
+                                       Foreground="{Binding Info.HealthPercent, Converter={StaticResource ScoreToBrush}}" />
+                        </StackPanel>
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Info.HealthPercent, Mode=OneWay}"
+                                     Foreground="{Binding Info.HealthPercent, Converter={StaticResource ScoreToBrush}}"
+                                     Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding Info.WearLevelPercent, StringFormat=Wear level: {0:0.#}%}"
+                                   Style="{StaticResource CaptionText}" Margin="0,10,0,0" />
+                        <Button Content="Generate battery report" Command="{Binding GenerateReportCommand}"
+                                Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0"
+                                IsEnabled="{Binding IsGeneratingReport, Converter={StaticResource InverseBool}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Detail grid -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Details" Style="{StaticResource SectionHeaderText}" />
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="Design Capacity" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Info.DesignCapacityMwh, StringFormat={}{0:N0} mWh}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="Full Charge Capacity" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Info.FullChargeCapacityMwh, StringFormat={}{0:N0} mWh}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="Cycle Count" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Info.CycleCount}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="Current Charge" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Info.CurrentChargePercent, StringFormat={}{0}%}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="Charging State" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Info.ChargingState}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="Chemistry" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Info.Chemistry}" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
